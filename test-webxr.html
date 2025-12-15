@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebXR Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-result {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 4px solid #ccc;
+        }
+        .success {
+            border-left-color: #4caf50;
+            background: #e8f5e9;
+        }
+        .warning {
+            border-left-color: #ff9800;
+            background: #fff3e0;
+        }
+        .error {
+            border-left-color: #f44336;
+            background: #ffebee;
+        }
+        code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+        button {
+            background: #2196f3;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #1976d2;
+        }
+    </style>
+</head>
+<body>
+    <h1>WebXR Support Test</h1>
+    <p>This page will test if WebXR is available in your browser.</p>
+    
+    <button onclick="runTests()">Run Tests</button>
+    <button onclick="location.reload()">Refresh</button>
+    
+    <div id="results"></div>
+    
+    <script>
+        function addResult(title, message, type = 'info') {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `test-result ${type}`;
+            div.innerHTML = `<h3>${title}</h3><p>${message}</p>`;
+            results.appendChild(div);
+        }
+        
+        async function runTests() {
+            document.getElementById('results').innerHTML = '';
+            
+            // Test 1: Check if navigator.xr exists
+            if (navigator.xr) {
+                addResult('✅ WebXR API Available', 
+                    `WebXR is available! <code>navigator.xr</code> returns: ${typeof navigator.xr}`, 
+                    'success');
+            } else {
+                addResult('❌ WebXR API Not Available', 
+                    'WebXR is not available in this browser. Try Chrome, Edge, or Firefox.', 
+                    'error');
+                return;
+            }
+            
+            // Test 2: Check VR support
+            try {
+                const vrSupported = await navigator.xr.isSessionSupported('immersive-vr');
+                if (vrSupported) {
+                    addResult('✅ VR Headset Detected', 
+                        'VR mode is supported! You should be able to use VR headsets.', 
+                        'success');
+                } else {
+                    addResult('⚠️ VR Headset Not Detected', 
+                        'WebXR is available, but no VR headset is detected. Desktop mode will work, but VR mode requires a connected headset.', 
+                        'warning');
+                }
+            } catch (error) {
+                addResult('⚠️ VR Check Failed', 
+                    `Error checking VR support: ${error.message}`, 
+                    'warning');
+            }
+            
+            // Test 3: Check AR support
+            try {
+                const arSupported = await navigator.xr.isSessionSupported('immersive-ar');
+                if (arSupported) {
+                    addResult('✅ AR Support Available', 
+                        'AR (Augmented Reality) mode is supported.', 
+                        'success');
+                } else {
+                    addResult('ℹ️ AR Not Available', 
+                        'AR mode is not available (this is normal for most setups).', 
+                        'info');
+                }
+            } catch (error) {
+                addResult('ℹ️ AR Check Skipped', 
+                    'AR check not available (this is normal).', 
+                    'info');
+            }
+            
+            // Test 4: Browser info
+            const userAgent = navigator.userAgent;
+            let browserName = 'Unknown';
+            if (userAgent.includes('Chrome')) browserName = 'Chrome';
+            else if (userAgent.includes('Firefox')) browserName = 'Firefox';
+            else if (userAgent.includes('Safari')) browserName = 'Safari';
+            else if (userAgent.includes('Edge')) browserName = 'Edge';
+            
+            addResult('ℹ️ Browser Information', 
+                `Browser: ${browserName}<br>User Agent: ${userAgent.substring(0, 80)}...`, 
+                'info');
+            
+            // Test 5: Protocol check
+            const protocol = window.location.protocol;
+            if (protocol === 'http:' || protocol === 'https:') {
+                addResult('✅ Correct Protocol', 
+                    `Using ${protocol} protocol (WebXR requires http/https, not file://)`, 
+                    'success');
+            } else {
+                addResult('❌ Wrong Protocol', 
+                    `Using ${protocol} protocol. WebXR requires http:// or https://. Please use a web server.`, 
+                    'error');
+            }
+            
+            // Summary
+            addResult('📝 Summary', 
+                'If WebXR API is available, you can use the VR demo in desktop mode. For VR mode, connect a VR headset.', 
+                'info');
+        }
+        
+        // Auto-run tests on load
+        window.addEventListener('load', () => {
+            setTimeout(runTests, 500);
+        });
+    </script>
+</body>
+</html>
+

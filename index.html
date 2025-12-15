@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cherry VR Experiment</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="container">
+        <div id="info">
+            <h1>Virtual Reality Experiment</h1>
+            <p>Loading...</p>
+        </div>
+        <div id="vr-container"></div>
+        <button id="enterVR" class="vr-button">Enter VR</button>
+        <button id="exitVR" class="vr-button" style="display: none;">Exit VR</button>
+    </div>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+    <script type="module" src="vr-app.js"></script>
+</body>
+</html>
+
